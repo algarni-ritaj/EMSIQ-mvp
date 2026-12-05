@@ -8,7 +8,8 @@ All rules are deterministic code in `app/services/rules.py`. Every alert shows i
 
 | Rule | Trigger | Level |
 |---|---|---|
-| High bleeding risk | Blood thinner **and** (fall, head injury, trauma, stroke symptoms or reduced consciousness) | Critical |
+| Potential bleeding risk | Blood thinner **and** (fall, head injury, trauma, stroke symptoms or reduced consciousness). Asks the paramedic to review the protocol and confirm current medication status | Critical |
+| Records differ | Providers disagree on the dose of a high-risk medicine. Asks the paramedic to confirm the current dose | Warning |
 | Takes a blood thinner | Blood thinner, no trigger | Note |
 | Increased bleeding risk | Antiplatelet + fall or injury | Warning |
 | Airway at risk | GCS ≤ 8, or AVPU P or U | Critical |

@@ -19,7 +19,7 @@
 ```mermaid
 sequenceDiagram
     participant P as Paramedic
-    participant A as EMS-Link API
+    participant A as EMSIQ API
     participant N as NGHA (simulated)
     participant M as MOH (simulated)
     participant H as Hospital ED

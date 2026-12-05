@@ -84,7 +84,7 @@ export async function renderIdentify(view) {
           <p class="error-text hidden" id="err" role="alert"></p>
           <button class="btn primary big block" id="find" disabled>Find records</button>
           <div class="divider">or</div>
-          <button class="btn block" id="unid" disabled>Continue without ID</button>
+          <button class="btn block" id="unid">Start care now, find records later</button>
           <p class="muted small" id="hint" style="text-align:center"></p>
         </div>
         <details class="card demo-ids">
@@ -108,11 +108,11 @@ export async function renderIdentify(view) {
   function update() {
     const validId = /^[12]\d{9}$/.test(form.id);
     find.disabled = form.busy || !validId || !form.reason;
-    unid.disabled = form.busy || !form.reason;
+    unid.disabled = form.busy;
     if (form.busy) hint.textContent = "Checking NGHA and MOH…";
-    else if (!form.reason && !validId) hint.textContent = "Enter the ID and choose a reason.";
+    else if (!form.reason && !validId) hint.textContent = "Record access never delays care. You can look up records later.";
     else if (!form.reason) hint.textContent = "Choose a reason for emergency access.";
-    else if (!validId) hint.textContent = form.id ? "The ID needs 10 digits." : "Enter the ID, or continue without one.";
+    else if (!validId) hint.textContent = form.id ? "The ID needs 10 digits." : "Enter the ID to find records.";
     else hint.textContent = "Access will be logged with your reason.";
   }
 
@@ -140,7 +140,10 @@ export async function renderIdentify(view) {
     find.textContent = body.unidentified ? "Find records" : "Checking records…";
     update();
     try {
-      const { case: created } = await api("/cases", { method: "POST", body: { ...body, reason: form.reason } });
+      const { case: created } = await api("/cases", {
+        method: "POST",
+        body: body.unidentified ? body : { ...body, reason: form.reason },
+      });
       go(`#/case/${created.id}`);
     } catch (error) {
       form.busy = false;
@@ -205,6 +208,7 @@ function setCase(c) {
 function renderVerify() {
   const c = cur.case;
   const p = c.identity;
+  const mismatch = c.identity_mismatch || [];
   render(
     cur.view,
     html`
@@ -219,11 +223,17 @@ function renderVerify() {
             <span>ID <strong>${p.national_id_masked}</strong></span>
           </div>
           ${providerLine(c.providers, true)}
-          <div class="grid-2" style="margin-top:8px">
-            <button class="btn big" data-confirm="no">No, not this patient</button>
-            <button class="btn primary big" data-confirm="yes">Yes, this is the patient</button>
-          </div>
-          <p class="muted small">Check against an ID card, a wristband or someone with the patient.</p>
+          ${mismatch.length
+            ? html`<p class="banner" style="background:var(--critical-soft);color:var(--critical);border-color:#f2c7c3">
+                  Providers disagree on this patient's identity (${mismatch.map((m) => `${m.provider}: ${m.field.replace(/_/g, " ")} ${m.value}`).join("; ")}).
+                  The records cannot be used. Continue care without them.
+                </p>
+                <button class="btn primary big" data-confirm="no">Continue without records</button>`
+            : html`<div class="grid-2" style="margin-top:8px">
+                  <button class="btn big" data-confirm="no">No, not this patient</button>
+                  <button class="btn primary big" data-confirm="yes">Yes, this is the patient</button>
+                </div>
+                <p class="muted small">Check against an ID card, a wristband or someone with the patient.</p>`}
         </div>
       </div>
     `
@@ -267,6 +277,7 @@ function paintHead() {
   const c = cur.case;
   const identity = c.identified ? c.summary?.identity : null;
   const est = c.estimate || {};
+  const latest = c.vitals?.[c.vitals.length - 1];
   const meta = identity
     ? `${identity.age} · ${identity.sex} · ID ${identity.national_id_masked}`
     : [est.age ? `about ${est.age}` : null, est.sex].filter(Boolean).join(" · ") || "Age and sex not recorded";
@@ -280,6 +291,11 @@ function paintHead() {
       </div>
       ${identity?.blood_type ? html`<span class="blood" title="From ${identity.blood_type.provider}">${identity.blood_type.value}</span>` : ""}
       <span class="spacer"></span>
+      ${latest ? html`<div class="vitals-strip" title="Latest vital signs, ${time(latest.at)}">
+            ${[["HR", latest.hr], ["BP", latest.sbp != null ? `${latest.sbp}${latest.dbp != null ? "/" + latest.dbp : ""}` : null], ["SpO2", latest.spo2 != null ? `${latest.spo2}%` : null], ["GCS", latest.gcs]]
+              .filter(([, v]) => v != null)
+              .map(([k, v]) => html`<span><small>${k}</small><strong>${v}</strong></span>`)}
+          </div>` : ""}
       ${c.status === "handed_over" ? html`<span class="status-pill sent">Handed over</span>` : ""}
       <div class="timer">
         <strong id="case-timer">${minutesSince(c.created_at)} min</strong>
@@ -455,11 +471,13 @@ function paintSummary(body) {
   } else if (c.summary && !c.summary.found && c.identified === false && c.providers.length) {
     history = html`
       <p class="banner neutral">No records found at participating providers for this ID. Decisions are based on your assessment.</p>
+      ${locked ? "" : findRecordsCard()}
       ${estimateCard(c, locked)}
     `;
   } else {
     history = html`
       <p class="banner neutral">Unidentified patient. No medical history available. Decisions are based on your assessment.</p>
+      ${locked ? "" : findRecordsCard()}
       ${estimateCard(c, locked)}
     `;
   }
@@ -483,6 +501,62 @@ function paintSummary(body) {
     `
   );
   bindEstimate(body);
+  bindFindRecords(body);
+}
+
+function findRecordsCard() {
+  return html`
+    <div class="card stack" id="find-card">
+      <h3 style="margin:0">Find records</h3>
+      <div class="row" style="align-items:flex-end">
+        <label class="field" style="flex:1;min-width:220px">Patient ID
+          <input id="later-id" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10 digits" />
+        </label>
+        <button class="btn primary big" id="later-find" disabled>Find records</button>
+      </div>
+      <div class="chips" role="group" aria-label="Reason">
+        ${ctx.meta.access_reasons.map(
+          (r) => html`<button class="chip" type="button" aria-pressed="false" data-later-reason="${r.id}">${r.label}</button>`
+        )}
+      </div>
+      <p class="error-text hidden" id="later-err" role="alert"></p>
+    </div>
+  `;
+}
+
+function bindFindRecords(body) {
+  const card = body.querySelector("#find-card");
+  if (!card) return;
+  const input = card.querySelector("#later-id");
+  const button = card.querySelector("#later-find");
+  const err = card.querySelector("#later-err");
+  let reason = null;
+  const update = () => (button.disabled = !(/^[12]\d{9}$/.test(input.value) && reason));
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/\D/g, "").slice(0, 10);
+    update();
+  });
+  on(card, "[data-later-reason]", "click", (_e, b) => {
+    reason = b.dataset.laterReason;
+    card.querySelectorAll("[data-later-reason]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    update();
+  });
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Checking records…";
+    try {
+      const { case: c } = await api(`/cases/${cur.case.id}/lookup`, {
+        method: "POST",
+        body: { national_id: input.value, reason },
+      });
+      renderCase(cur.view, c.id, "summary");
+    } catch (error) {
+      err.textContent = error.message;
+      err.classList.remove("hidden");
+      button.textContent = "Find records";
+      update();
+    }
+  });
 }
 
 function medItem(m) {

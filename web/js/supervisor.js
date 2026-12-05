@@ -106,6 +106,7 @@ export async function renderReview(view, caseId) {
               <dt>Identity</dt><dd>${c.identity ? "Confirmed by paramedic" : "Not identified"}</dd>
               <dt>Started</dt><dd>${dateLabel(c.created_at)} ${time(c.created_at)}</dd>
               <dt>Access ended</dt><dd>${c.closed_at ? `${time(c.closed_at)} (case closed)` : html`<span style="color:var(--warning)">Case still open</span>`}</dd>
+              <dt>Time to history</dt><dd>${c.time_to_history_s != null ? `${c.time_to_history_s} s from case start (records returned in ${(c.lookup_ms / 1000).toFixed(1)} s)` : "No history used"}</dd>
               <dt>Records</dt><dd>${c.providers.length ? c.providers.map((p) => `${p.provider}: ${p.status.replace("_", " ")}`).join(" · ") : "None requested"}</dd>
               <dt>Handover</dt><dd>${c.handover ? `${c.handover.hospital}, sent ${time(c.handover.sent_at)}${c.handover.received_at ? `, received ${time(c.handover.received_at)}` : ""}` : "Not sent"}</dd>
             </dl>

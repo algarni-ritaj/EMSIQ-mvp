@@ -1,3 +1,4 @@
+import time
 from datetime import UTC, datetime
 
 from flask import Blueprint, current_app, g, jsonify, request
@@ -62,18 +63,51 @@ def list_cases():
     return jsonify(cases=items)
 
 
+def _check_lookup(body):
+    reason = body.get("reason")
+    if reason not in {r["id"] for r in catalog.ACCESS_REASONS}:
+        return None, None, (jsonify(error="Choose a reason for emergency access."), 400)
+    national_id = str(body.get("national_id", "")).strip()
+    if not svc.ID_PATTERN.match(national_id):
+        return None, None, (jsonify(error="Enter a 10-digit ID that starts with 1 or 2."), 400)
+    return national_id, reason, None
+
+
+def _lookup(case, national_id, reason, note):
+    settings = _settings()
+    started = time.monotonic()
+    results = fetch_from_providers(national_id, current_app.config["PROVIDERS"], settings.provider_timeout_seconds)
+    lookup_ms = int((time.monotonic() - started) * 1000)
+    summary = build_summary(national_id, results, datetime.now(UTC).date(), settings.stale_after_days)
+    case["national_id"] = national_id
+    case["reason"] = reason
+    case["reason_note"] = note
+    case["identified"] = False
+    case["state"]["summary"] = summary
+    case["state"]["providers"] = provider_status(results)
+    case["state"]["lookup_ms"] = lookup_ms
+    case["status"] = "verify" if summary["found"] else "active"
+    audit.record(
+        g.user,
+        "record_lookup",
+        case["id"],
+        national_id,
+        reason=reason,
+        reason_note=note,
+        lookup_ms=lookup_ms,
+        providers={p["provider"]: p["status"] for p in case["state"]["providers"]},
+    )
+
+
 @bp.post("")
 @require_role("paramedic")
 def create_case():
     body = request.get_json(silent=True) or {}
-    reason = body.get("reason")
-    if reason not in {r["id"] for r in catalog.ACCESS_REASONS}:
-        return jsonify(error="Choose a reason for emergency access."), 400
-
     unidentified = bool(body.get("unidentified"))
-    national_id = None if unidentified else str(body.get("national_id", "")).strip()
-    if not unidentified and not svc.ID_PATTERN.match(national_id or ""):
-        return jsonify(error="Enter a 10-digit ID that starts with 1 or 2."), 400
+    if not unidentified:
+        national_id, reason, error = _check_lookup(body)
+        if error:
+            return error
 
     case = {
         "id": svc.new_case_id(),
@@ -81,38 +115,38 @@ def create_case():
         "created_by": g.user["id"],
         "unit": g.user.get("unit"),
         "identified": False,
-        "national_id": national_id,
-        "reason": reason,
-        "reason_note": (body.get("reason_note") or "").strip()[:200],
+        "national_id": None,
+        "reason": "",
+        "reason_note": "",
         "state": svc.empty_state(),
         "status": "active",
     }
-
+    svc.insert_case(case)
     if unidentified:
-        svc.insert_case(case)
-        audit.record(g.user, "case_started_unidentified", case["id"], None, reason=reason)
+        audit.record(g.user, "case_started_unidentified", case["id"], None)
     else:
-        settings = _settings()
-        results = fetch_from_providers(national_id, current_app.config["PROVIDERS"], settings.provider_timeout_seconds)
-        today = datetime.now(UTC).date()
-        summary = build_summary(national_id, results, today, settings.stale_after_days)
-        case["state"]["summary"] = summary
-        case["state"]["providers"] = provider_status(results)
-        case["status"] = "verify" if summary["found"] else "active"
-        svc.insert_case(case)
-        audit.record(
-            g.user,
-            "record_lookup",
-            case["id"],
-            national_id,
-            reason=reason,
-            reason_note=case["reason_note"],
-            providers={p["provider"]: p["status"] for p in case["state"]["providers"]},
-        )
+        _lookup(case, national_id, reason, (body.get("reason_note") or "").strip()[:200])
 
     _refresh_overview(case)
     svc.save_case(case)
     return _respond(case, 201)
+
+
+@bp.post("/<case_id>/lookup")
+@require_role("paramedic")
+def lookup_later(case_id):
+    case, error = _own_case(case_id)
+    if error or (error := _editable(case)):
+        return error
+    if case["identified"]:
+        return jsonify(error="This patient is already identified."), 409
+    national_id, reason, error = _check_lookup(request.get_json(silent=True) or {})
+    if error:
+        return error
+    _lookup(case, national_id, reason, ((request.get_json(silent=True) or {}).get("reason_note") or "").strip()[:200])
+    _refresh_overview(case)
+    svc.save_case(case)
+    return _respond(case)
 
 
 @bp.get("/<case_id>")
@@ -133,6 +167,8 @@ def confirm_identity(case_id):
     if case["status"] != "verify":
         return jsonify(error="Identity is already settled for this case."), 409
     confirmed = bool((request.get_json(silent=True) or {}).get("confirmed"))
+    if confirmed and case["state"]["summary"].get("identity_mismatch"):
+        return jsonify(error="Providers disagree on this patient's identity. Records cannot be used."), 409
     if confirmed:
         case["identified"] = True
         audit.record(g.user, "identity_confirmed", case["id"], case["national_id"])

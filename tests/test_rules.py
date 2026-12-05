@@ -108,3 +108,14 @@ def test_alert_wording_never_orders():
     alerts = compute_alerts(summary("1000000001"), ["fall"], {"gcs": 7, "sbp": 80, "glucose": 2, "spo2": 85})
     for alert in alerts:
         assert not any(w in alert["consider"].lower() for w in words)
+
+
+def test_conflicting_dose_of_high_risk_medicine_asks_for_confirmation():
+    alerts = ids(compute_alerts(summary("1000000001"), [], None))
+    assert alerts["conflict-warfarin"] == "warning"
+
+
+def test_bleeding_alert_matches_slide_wording():
+    alert = next(a for a in compute_alerts(summary("1000000001"), ["fall"], None) if a["id"] == "anticoag-warfarin")
+    assert alert["title"] == "Potential bleeding risk"
+    assert "confirm current medication status" in alert["consider"]

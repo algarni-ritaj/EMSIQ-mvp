@@ -1,6 +1,6 @@
 // Talks to the local API. The demo token lives in sessionStorage.
 
-const KEY = "ems-link-session";
+const KEY = "emsiq-session";
 
 export function getSession() {
   try {
@@ -31,11 +31,16 @@ export async function api(path, { method = "GET", body } = {}) {
   const session = getSession();
   const headers = { "Content-Type": "application/json" };
   if (session?.token) headers.Authorization = `Bearer ${session.token}`;
-  const response = await fetch(`/api${path}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("Connection lost. Continue standard care. Records are unavailable.", 0, {});
+  }
   let data = {};
   try {
     data = await response.json();

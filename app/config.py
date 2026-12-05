@@ -20,7 +20,7 @@ class Settings:
 def load_settings(**overrides) -> Settings:
     api_key = os.getenv("OPENAI_API_KEY", "")
     settings = Settings(
-        database_path=os.getenv("EMS_DB_PATH", str(BASE_DIR / "instance" / "ems_link.db")),
+        database_path=os.getenv("EMS_DB_PATH", str(BASE_DIR / "instance" / "emsiq.db")),
         provider_timeout_seconds=float(os.getenv("EMS_PROVIDER_TIMEOUT", "2.5")),
         slow_provider_seconds=float(os.getenv("EMS_SLOW_PROVIDER_SECONDS", "4")),
         stale_after_days=int(os.getenv("EMS_STALE_AFTER_DAYS", "365")),

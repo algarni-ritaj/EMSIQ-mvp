@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask import Blueprint, g, jsonify, request
 
 from app.auth import DEMO_USERS, require_role
@@ -55,6 +57,12 @@ def case_detail(case_id):
     paramedic = DEMO_USERS.get(case["created_by"], {})
     state = case["state"]
     summary = state.get("summary") if case["identified"] else None
+    entries = audit.list_entries(case_id)
+    confirmed = next((e for e in entries if e["action"] == "identity_confirmed"), None)
+    time_to_history = None
+    if confirmed:
+        started = datetime.fromisoformat(case["created_at"])
+        time_to_history = int((datetime.fromisoformat(confirmed["at"]) - started).total_seconds())
     return jsonify(
         case={
             "id": case["id"],
@@ -71,8 +79,10 @@ def case_detail(case_id):
             "interventions": state.get("interventions", []),
             "alerts": svc.case_alerts(case),
             "handover": svc.handover_for_case(case_id),
+            "lookup_ms": state.get("lookup_ms"),
+            "time_to_history_s": time_to_history,
         },
-        audit=audit.list_entries(case_id),
+        audit=entries,
         review=_review(case_id),
     )
 

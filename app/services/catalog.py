@@ -101,6 +101,7 @@ DEMO_PATIENTS = [
     {"national_id": "1000000002", "hint": "Collapse, diabetic"},
     {"national_id": "1000000003", "hint": "Chest pain, cardiac history"},
     {"national_id": "1000000004", "hint": "One provider offline, old record"},
+    {"national_id": "1000000005", "hint": "Records disagree on identity (blocked)"},
     {"national_id": "1000000099", "hint": "No records found"},
 ]
 
@@ -122,4 +123,6 @@ def complaint_label(complaint_id: str) -> str:
 
 
 def reason_label(reason_id: str) -> str:
+    if not reason_id:
+        return "No record access"
     return next((r["label"] for r in ACCESS_REASONS if r["id"] == reason_id), reason_id)

@@ -16,19 +16,36 @@
       },
       "last_updated": "2026-10-02",
       "allergies": [
-        {"substance": "Morphine", "reaction": "Rash and vomiting", "severity": "moderate", "recorded": "2021-06-14"}
+        {
+          "substance": "Morphine",
+          "reaction": "Rash and vomiting",
+          "severity": "moderate",
+          "recorded": "2021-06-14"
+        }
       ],
       "medications": [
-        {"name": "Warfarin", "dose": "3 mg once daily", "class": "anticoagulant", "status": "active", "recorded": "2026-10-02"}
+        {
+          "name": "Warfarin",
+          "dose": "3 mg once daily",
+          "class": "anticoagulant",
+          "status": "active",
+          "recorded": "2026-10-02"
+        }
       ],
       "conditions": [
-        {"name": "Chronic kidney disease, stage 3", "since": "2023"}
+        {
+          "name": "Chronic kidney disease, stage 3",
+          "since": "2023"
+        }
       ],
       "procedures": [
-        {"name": "Right hip replacement", "date": "2020-02-11"}
+        {
+          "name": "Right hip replacement",
+          "date": "2020-02-11"
+        }
       ],
       "devices": [],
-      "address": "Synthetic address, not used by EMS-Link"
+      "address": "Synthetic address, not used by EMSIQ"
     },
     "1000000002": {
       "patient": {
@@ -40,21 +57,62 @@
       },
       "last_updated": "2026-09-15",
       "allergies": [
-        {"substance": "Sulfonamides", "reaction": "Hives", "severity": "moderate", "recorded": "2015-02-03"}
+        {
+          "substance": "Sulfonamides",
+          "reaction": "Hives",
+          "severity": "moderate",
+          "recorded": "2015-02-03"
+        }
       ],
       "medications": [
-        {"name": "Insulin glargine", "dose": "24 units at night", "class": "insulin", "status": "active", "recorded": "2026-09-15"},
-        {"name": "Insulin aspart", "dose": "With meals, per sliding scale", "class": "insulin", "status": "active", "recorded": "2026-09-15"},
-        {"name": "Metformin", "dose": "1 g twice daily", "class": "biguanide", "status": "active", "recorded": "2026-09-15"},
-        {"name": "Levothyroxine", "dose": "100 mcg once daily", "class": "thyroid", "status": "active", "recorded": "2025-12-01"}
+        {
+          "name": "Insulin glargine",
+          "dose": "24 units at night",
+          "class": "insulin",
+          "status": "active",
+          "recorded": "2026-09-15"
+        },
+        {
+          "name": "Insulin aspart",
+          "dose": "With meals, per sliding scale",
+          "class": "insulin",
+          "status": "active",
+          "recorded": "2026-09-15"
+        },
+        {
+          "name": "Metformin",
+          "dose": "1 g twice daily",
+          "class": "biguanide",
+          "status": "active",
+          "recorded": "2026-09-15"
+        },
+        {
+          "name": "Levothyroxine",
+          "dose": "100 mcg once daily",
+          "class": "thyroid",
+          "status": "active",
+          "recorded": "2025-12-01"
+        }
       ],
       "conditions": [
-        {"name": "Type 2 diabetes (insulin-treated)", "since": "2010"},
-        {"name": "Hypothyroidism", "since": "2016"}
+        {
+          "name": "Type 2 diabetes (insulin-treated)",
+          "since": "2010"
+        },
+        {
+          "name": "Hypothyroidism",
+          "since": "2016"
+        }
       ],
       "procedures": [],
       "devices": [],
-      "lab_results": [{"test": "HbA1c", "value": "8.9%", "date": "2026-09-15"}]
+      "lab_results": [
+        {
+          "test": "HbA1c",
+          "value": "8.9%",
+          "date": "2026-09-15"
+        }
+      ]
     },
     "1000000003": {
       "patient": {
@@ -67,10 +125,19 @@
       "last_updated": "2026-08-20",
       "allergies": [],
       "medications": [
-        {"name": "Sildenafil", "dose": "50 mg as needed", "class": "pde5_inhibitor", "status": "active", "recorded": "2026-08-20"}
+        {
+          "name": "Sildenafil",
+          "dose": "50 mg as needed",
+          "class": "pde5_inhibitor",
+          "status": "active",
+          "recorded": "2026-08-20"
+        }
       ],
       "conditions": [
-        {"name": "Type 2 diabetes", "since": "2021"}
+        {
+          "name": "Type 2 diabetes",
+          "since": "2021"
+        }
       ],
       "procedures": [],
       "devices": []
@@ -85,15 +152,50 @@
       },
       "last_updated": "2024-06-10",
       "allergies": [
-        {"substance": "Penicillin", "reaction": "Anaphylaxis", "severity": "severe", "recorded": "2012-09-30"}
+        {
+          "substance": "Penicillin",
+          "reaction": "Anaphylaxis",
+          "severity": "severe",
+          "recorded": "2012-09-30"
+        }
       ],
       "medications": [
-        {"name": "Salbutamol inhaler", "dose": "2 puffs as needed", "class": "beta2_agonist", "status": "active", "recorded": "2024-06-10"},
-        {"name": "Budesonide inhaler", "dose": "200 mcg twice daily", "class": "inhaled_steroid", "status": "active", "recorded": "2024-06-10"}
+        {
+          "name": "Salbutamol inhaler",
+          "dose": "2 puffs as needed",
+          "class": "beta2_agonist",
+          "status": "active",
+          "recorded": "2024-06-10"
+        },
+        {
+          "name": "Budesonide inhaler",
+          "dose": "200 mcg twice daily",
+          "class": "inhaled_steroid",
+          "status": "active",
+          "recorded": "2024-06-10"
+        }
       ],
       "conditions": [
-        {"name": "Asthma", "since": "2005"}
+        {
+          "name": "Asthma",
+          "since": "2005"
+        }
       ],
+      "procedures": [],
+      "devices": []
+    },
+    "1000000005": {
+      "patient": {
+        "national_id": "1000000005",
+        "full_name": "Omar Al-Zahrani",
+        "date_of_birth": "1986-04-02",
+        "sex": "male",
+        "blood_type": "O-"
+      },
+      "last_updated": "2026-07-19",
+      "allergies": [],
+      "medications": [],
+      "conditions": [],
       "procedures": [],
       "devices": []
     }

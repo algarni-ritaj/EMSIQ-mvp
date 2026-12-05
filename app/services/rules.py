@@ -24,6 +24,7 @@ PROTOCOLS = {
     "allergy": "PLACEHOLDER: Medicine administration and allergies",
     "interaction": "PLACEHOLDER: Medicine administration and interactions",
     "identity": "PLACEHOLDER: Patient identification policy",
+    "conflict": "PLACEHOLDER: Medicine reconciliation policy",
 }
 
 
@@ -92,8 +93,9 @@ def compute_alerts(summary: dict | None, complaints: list[str], vitals: dict | N
                 _alert(
                     f"anticoag-{med['name'].lower()}",
                     "critical",
-                    "High bleeding risk",
-                    "Consider a head injury or stroke pre-alert and tell the hospital about the blood thinner early.",
+                    "Potential bleeding risk",
+                    "Review the applicable protocol and confirm current medication status. "
+                    "Consider an early pre-alert.",
                     [_med_evidence(med)] + [{"text": t, "source": "This case"} for t in triggers],
                     "anticoag",
                 )
@@ -104,7 +106,7 @@ def compute_alerts(summary: dict | None, complaints: list[str], vitals: dict | N
                     f"anticoag-{med['name'].lower()}",
                     "info",
                     "Takes a blood thinner",
-                    "Bleeding may be harder to control.",
+                    "Confirm current medication status. Bleeding may be harder to control.",
                     [_med_evidence(med)],
                     "anticoag",
                 )
@@ -122,6 +124,22 @@ def compute_alerts(summary: dict | None, complaints: list[str], vitals: dict | N
                     "antiplatelet",
                 )
             )
+
+    # Conflicting records for high-risk medicines
+    if summary:
+        for med in summary.get("medications", []):
+            if med.get("conflict") and med.get("high_risk"):
+                doses = "; ".join(f"{v['provider']}: {v['dose']}" for v in med["variants"])
+                alerts.append(
+                    _alert(
+                        f"conflict-{med['name'].lower()}",
+                        "warning",
+                        f"Records differ: {med['name']} dose",
+                        "Confirm the current dose with the patient, family or medicine packs.",
+                        [{"text": doses, "source": "Provider records"}],
+                        "conflict",
+                    )
+                )
 
     # Airway
     if (v.get("gcs") is not None and v["gcs"] <= 8) or v.get("avpu") in ("P", "U"):

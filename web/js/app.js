@@ -20,7 +20,7 @@ function shell(content) {
     app,
     html`
       <header class="topbar no-print">
-        <a class="brand" href="${homeFor(user)}" style="text-decoration:none">${LOGO}<span>EMS-Link</span></a>
+        <a class="brand" href="${homeFor(user)}" style="text-decoration:none">${LOGO}<span class="wordmark">EMS<span class="iq">IQ</span></span></a>
         <span class="synthetic-tag">Synthetic data · Prototype</span>
         ${user
           ? html`<div class="who">
@@ -55,8 +55,9 @@ async function renderLogin() {
     html`
       <section class="login">
         <div class="intro">
-          <h1>EMS-Link</h1>
-          <p class="muted">The right patient information, for safer and faster emergency care.</p>
+          <h1 class="wordmark big-mark">EMS<span class="iq">IQ</span></h1>
+          <p class="tagline">Emergency Clinical Intelligence &amp; Decision Support</p>
+          <p class="muted">Every second counts. Every insight matters.</p>
         </div>
         <div class="role-grid">
           <div class="card role-card">

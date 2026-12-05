@@ -76,5 +76,5 @@ export function toast(message) {
 }
 
 export const LOGO = raw(
-  `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b6b57"/><path d="M5 17h6l2-5 4 10 3-7 2 2h5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d7373"/><path d="M5 17h6l2-5 4 10 3-7 2 2h5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 );

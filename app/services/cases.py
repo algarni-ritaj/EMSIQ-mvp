@@ -65,8 +65,18 @@ def load_case(case_id: str) -> dict | None:
 
 def save_case(case: dict) -> None:
     get_db().execute(
-        "UPDATE cases SET status = ?, identified = ?, state = ?, closed_at = ? WHERE id = ?",
-        (case["status"], int(case["identified"]), dumps(case["state"]), case.get("closed_at"), case["id"]),
+        """UPDATE cases SET status = ?, identified = ?, state = ?, closed_at = ?, national_id = ?,
+           reason = ?, reason_note = ? WHERE id = ?""",
+        (
+            case["status"],
+            int(case["identified"]),
+            dumps(case["state"]),
+            case.get("closed_at"),
+            case.get("national_id"),
+            case["reason"],
+            case.get("reason_note"),
+            case["id"],
+        ),
     )
 
 
@@ -169,6 +179,7 @@ def paramedic_view(case: dict) -> dict:
             **base,
             "providers": state["providers"],
             "identity": summary["identity"],
+            "identity_mismatch": summary.get("identity_mismatch", []),
         }
 
     latest = latest_vitals(case)

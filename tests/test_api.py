@@ -143,3 +143,42 @@ def test_unidentified_patient_flow(client, paramedic):
     handover = client.get(f"/api/cases/{case['id']}/handover", headers=paramedic).get_json()["handover"]
     assert handover["history"] == {"available": False}
     assert handover["patient"]["age_estimated"] is True
+
+
+def test_care_can_start_before_any_record_lookup(client, paramedic):
+    response = client.post("/api/cases", json={"unidentified": True}, headers=paramedic)
+    assert response.status_code == 201
+
+
+def test_records_can_be_found_later_in_the_case(client, paramedic):
+    case = client.post("/api/cases", json={"unidentified": True}, headers=paramedic).get_json()["case"]
+    client.post(f"/api/cases/{case['id']}/vitals", json={"hr": 110}, headers=paramedic)
+    no_reason = client.post(f"/api/cases/{case['id']}/lookup", json={"national_id": "1000000001"}, headers=paramedic)
+    assert no_reason.status_code == 400
+    found = client.post(
+        f"/api/cases/{case['id']}/lookup",
+        json={"national_id": "1000000001", "reason": "unconscious"},
+        headers=paramedic,
+    ).get_json()["case"]
+    assert found["status"] == "verify"
+    confirmed = client.post(f"/api/cases/{case['id']}/confirm", json={"confirmed": True}, headers=paramedic)
+    body = confirmed.get_json()["case"]
+    assert body["identified"] is True
+    assert body["vitals"][0]["hr"] == 110
+
+
+def test_uncertain_identity_match_is_blocked(client, paramedic, start_case):
+    case = start_case("1000000005", confirm=False)
+    assert case["identity_mismatch"]
+    blocked = client.post(f"/api/cases/{case['id']}/confirm", json={"confirmed": True}, headers=paramedic)
+    assert blocked.status_code == 409
+    allowed = client.post(f"/api/cases/{case['id']}/confirm", json={"confirmed": False}, headers=paramedic)
+    assert allowed.get_json()["case"]["summary"] is None
+
+
+def test_supervisor_sees_time_to_history(client, start_case):
+    case = start_case()
+    supervisor = login(client, "supervisor-1")
+    detail = client.get(f"/api/review/cases/{case['id']}", headers=supervisor).get_json()["case"]
+    assert detail["time_to_history_s"] is not None
+    assert detail["lookup_ms"] >= 0

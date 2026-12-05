@@ -1,13 +1,14 @@
-/* EMS-Link: calm, light, high-contrast. One accent colour. Red only for critical. */
+/* EMSIQ: calm, light, high-contrast. One accent colour. Red only for critical. */
 :root {
   --bg: #f4f7f6;
   --surface: #ffffff;
   --line: #dde5e2;
   --line-strong: #c4d0cc;
-  --text: #15201d;
-  --muted: #5a6763;
-  --accent: #0b6b57;
-  --accent-soft: #e3f1ed;
+  --text: #132f3d;
+  --muted: #566a73;
+  --accent: #0d7373;
+  --accent-soft: #e2f2f1;
+  --brand-red: #c8203d;
   --accent-ink: #ffffff;
   --critical: #b3261e;
   --critical-soft: #fdecea;
@@ -47,7 +48,11 @@ p { margin: 0; }
   padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 10;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.wordmark { font-weight: 800; font-style: italic; letter-spacing: -0.01em; color: var(--text); font-size: 1.2rem; }
+.wordmark .iq { color: var(--brand-red); }
+.big-mark { font-size: 3rem; }
+.tagline { font-weight: 600; margin-top: 4px; }
 .brand svg { width: 28px; height: 28px; }
 .topbar .who { margin-left: auto; text-align: right; font-size: 0.9rem; }
 .synthetic-tag {
@@ -162,6 +167,10 @@ details.demo-ids summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .case-head .patient-meta { color: var(--muted); }
 .blood { font-weight: 700; border: 1.5px solid var(--text); border-radius: 8px; padding: 2px 8px; font-size: 0.9rem; }
 .case-head .timer { text-align: right; font-variant-numeric: tabular-nums; }
+.vitals-strip { display: flex; gap: 18px; padding: 6px 16px; border-radius: var(--radius-sm); background: var(--info-soft); font-variant-numeric: tabular-nums; }
+.vitals-strip span { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.vitals-strip small { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+.vitals-strip strong { font-size: 1.05rem; }
 .case-head .timer strong { font-size: 1.2rem; display: block; }
 
 /* Alerts */
