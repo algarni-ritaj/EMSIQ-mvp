@@ -60,8 +60,8 @@ You need **Python 3.11 or newer** ([python.org/downloads](https://www.python.org
 
 ```bash
 # 1. Download the code
-git clone https://github.com/algarni-ritaj/ems-link-mvp.git
-cd ems-link-mvp
+git clone https://github.com/algarni-ritaj/EMSIQ-mvp.git
+cd EMSIQ-mvp
 
 # 2. Create a private Python environment
 python -m venv .venv
