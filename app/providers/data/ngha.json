@@ -1,0 +1,68 @@
+{
+  "provider": {
+    "id": "ngha",
+    "name": "NGHA (simulated)",
+    "short_name": "NGHA"
+  },
+  "simulate": {
+    "1000000004": "offline"
+  },
+  "records": {
+    "1000000001": {
+      "patient": {
+        "national_id": "1000000001",
+        "full_name": "Saleh Al-Amri",
+        "date_of_birth": "1948-03-12",
+        "sex": "male",
+        "blood_type": "A+"
+      },
+      "last_updated": "2026-11-28",
+      "allergies": [],
+      "medications": [
+        {"name": "Warfarin", "dose": "5 mg once daily", "class": "anticoagulant", "status": "active", "recorded": "2026-11-28"},
+        {"name": "Metoprolol", "dose": "50 mg twice daily", "class": "beta_blocker", "status": "active", "recorded": "2026-11-28"},
+        {"name": "Atorvastatin", "dose": "20 mg at night", "class": "statin", "status": "active", "recorded": "2025-04-02"}
+      ],
+      "conditions": [
+        {"name": "Atrial fibrillation", "since": "2019"},
+        {"name": "Hypertension", "since": "2012"}
+      ],
+      "procedures": [],
+      "devices": [],
+      "address": "Synthetic address, not used by EMS-Link",
+      "employer": "Not relevant to emergency care",
+      "lab_results": [{"test": "Cholesterol", "value": "4.9 mmol/L", "date": "2026-05-01"}],
+      "social_history": "Not relevant to emergency care"
+    },
+    "1000000003": {
+      "patient": {
+        "national_id": "1000000003",
+        "full_name": "Fahad Al-Mutairi",
+        "date_of_birth": "1965-01-30",
+        "sex": "male",
+        "blood_type": "B+"
+      },
+      "last_updated": "2026-11-10",
+      "allergies": [
+        {"substance": "Aspirin", "reaction": "Bronchospasm", "severity": "severe", "recorded": "2018-03-22"}
+      ],
+      "medications": [
+        {"name": "Clopidogrel", "dose": "75 mg once daily", "class": "antiplatelet", "status": "active", "recorded": "2026-11-10"},
+        {"name": "Bisoprolol", "dose": "5 mg once daily", "class": "beta_blocker", "status": "active", "recorded": "2026-11-10"},
+        {"name": "Rosuvastatin", "dose": "20 mg at night", "class": "statin", "status": "active", "recorded": "2026-11-10"}
+      ],
+      "conditions": [
+        {"name": "Coronary artery disease", "since": "2023"},
+        {"name": "Heart failure (reduced ejection fraction)", "since": "2024"}
+      ],
+      "procedures": [
+        {"name": "Coronary stent to left anterior descending artery", "date": "2023-05-09"}
+      ],
+      "devices": [
+        {"name": "Implantable cardioverter-defibrillator (ICD)", "kind": "icd", "date": "2024-01-17"}
+      ],
+      "address": "Synthetic address, not used by EMS-Link",
+      "lab_results": [{"test": "HbA1c", "value": "7.4%", "date": "2026-10-01"}]
+    }
+  }
+}

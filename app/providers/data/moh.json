@@ -1,0 +1,101 @@
+{
+  "provider": {
+    "id": "moh",
+    "name": "MOH (simulated)",
+    "short_name": "MOH"
+  },
+  "simulate": {},
+  "records": {
+    "1000000001": {
+      "patient": {
+        "national_id": "1000000001",
+        "full_name": "Saleh Al-Amri",
+        "date_of_birth": "1948-03-12",
+        "sex": "male",
+        "blood_type": "A+"
+      },
+      "last_updated": "2026-10-02",
+      "allergies": [
+        {"substance": "Morphine", "reaction": "Rash and vomiting", "severity": "moderate", "recorded": "2021-06-14"}
+      ],
+      "medications": [
+        {"name": "Warfarin", "dose": "3 mg once daily", "class": "anticoagulant", "status": "active", "recorded": "2026-10-02"}
+      ],
+      "conditions": [
+        {"name": "Chronic kidney disease, stage 3", "since": "2023"}
+      ],
+      "procedures": [
+        {"name": "Right hip replacement", "date": "2020-02-11"}
+      ],
+      "devices": [],
+      "address": "Synthetic address, not used by EMS-Link"
+    },
+    "1000000002": {
+      "patient": {
+        "national_id": "1000000002",
+        "full_name": "Noura Al-Qahtani",
+        "date_of_birth": "1972-07-21",
+        "sex": "female",
+        "blood_type": "O+"
+      },
+      "last_updated": "2026-09-15",
+      "allergies": [
+        {"substance": "Sulfonamides", "reaction": "Hives", "severity": "moderate", "recorded": "2015-02-03"}
+      ],
+      "medications": [
+        {"name": "Insulin glargine", "dose": "24 units at night", "class": "insulin", "status": "active", "recorded": "2026-09-15"},
+        {"name": "Insulin aspart", "dose": "With meals, per sliding scale", "class": "insulin", "status": "active", "recorded": "2026-09-15"},
+        {"name": "Metformin", "dose": "1 g twice daily", "class": "biguanide", "status": "active", "recorded": "2026-09-15"},
+        {"name": "Levothyroxine", "dose": "100 mcg once daily", "class": "thyroid", "status": "active", "recorded": "2025-12-01"}
+      ],
+      "conditions": [
+        {"name": "Type 2 diabetes (insulin-treated)", "since": "2010"},
+        {"name": "Hypothyroidism", "since": "2016"}
+      ],
+      "procedures": [],
+      "devices": [],
+      "lab_results": [{"test": "HbA1c", "value": "8.9%", "date": "2026-09-15"}]
+    },
+    "1000000003": {
+      "patient": {
+        "national_id": "1000000003",
+        "full_name": "Fahad Al-Mutairi",
+        "date_of_birth": "1965-01-30",
+        "sex": "male",
+        "blood_type": "B+"
+      },
+      "last_updated": "2026-08-20",
+      "allergies": [],
+      "medications": [
+        {"name": "Sildenafil", "dose": "50 mg as needed", "class": "pde5_inhibitor", "status": "active", "recorded": "2026-08-20"}
+      ],
+      "conditions": [
+        {"name": "Type 2 diabetes", "since": "2021"}
+      ],
+      "procedures": [],
+      "devices": []
+    },
+    "1000000004": {
+      "patient": {
+        "national_id": "1000000004",
+        "full_name": "Huda Al-Shehri",
+        "date_of_birth": "1990-11-02",
+        "sex": "female",
+        "blood_type": "A-"
+      },
+      "last_updated": "2024-06-10",
+      "allergies": [
+        {"substance": "Penicillin", "reaction": "Anaphylaxis", "severity": "severe", "recorded": "2012-09-30"}
+      ],
+      "medications": [
+        {"name": "Salbutamol inhaler", "dose": "2 puffs as needed", "class": "beta2_agonist", "status": "active", "recorded": "2024-06-10"},
+        {"name": "Budesonide inhaler", "dose": "200 mcg twice daily", "class": "inhaled_steroid", "status": "active", "recorded": "2024-06-10"}
+      ],
+      "conditions": [
+        {"name": "Asthma", "since": "2005"}
+      ],
+      "procedures": [],
+      "devices": []
+    }
+  }
+}

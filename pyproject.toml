@@ -1,0 +1,14 @@
+[project]
+name = "ems-link-mvp"
+version = "0.1.0"
+description = "EMS-Link prototype: emergency clinical summary and decision support for paramedics (synthetic data)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

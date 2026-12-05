@@ -1,0 +1,110 @@
+# EMS-Link MVP
+
+**Emergency clinical intelligence and decision support for paramedics.**
+
+When a patient can't speak for themselves, EMS-Link gives the paramedic the patient's key history in seconds. It shows allergies, blood thinners, conditions and implanted devices, combines them with the vital signs the paramedic enters, flags risks, and sends a structured handover to the receiving hospital.
+
+> **Prototype.** All patients are synthetic. NGHA and MOH systems are **simulated**. There is no real integration and no official partnership. Not for clinical use.
+
+## The demo in one minute
+
+| Role | What they do |
+|---|---|
+| **Paramedic** | Enter the patient's ID and a reason for access → confirm identity → see the emergency summary → enter vital signs → treat (each medicine is checked first) → send the handover → close the case |
+| **Hospital ED** | Receive the handover before the patient arrives and confirm receipt |
+| **Supervisor** | Review every access: who, when, why, what was given, and any alerts that were overridden |
+
+### Demo patients
+
+| ID | Scenario | What it shows |
+|---|---|---|
+| `1000000001` | 78-year-old, fall, reduced consciousness | Blood thinner + fall = high bleeding risk. Records differ on warfarin dose. Morphine allergy |
+| `1000000002` | 54-year-old, collapse | Insulin-treated diabetic. Enter glucose 2.6 to see the low-glucose alert |
+| `1000000003` | 61-year-old, chest pain | Aspirin allergy. Sildenafil + GTN = critical. ICD on record |
+| `1000000004` | 36-year-old, can't communicate | One provider offline. Old record flagged. Severe penicillin allergy |
+| `1000000099` | Any unknown ID | No records found |
+| *(no ID)* | Unidentified patient | Assessment only, with estimated age and sex |
+
+A step-by-step demo script is in [`docs/demo-script.md`](docs/demo-script.md).
+
+| Emergency summary | Medicine check | Hospital handover |
+|---|---|---|
+| ![Summary](docs/screenshots/summary.png) | ![Medicine check](docs/screenshots/medicine-check.png) | ![Handover](docs/screenshots/hospital-handover.png) |
+
+## Run it on your computer
+
+You need **Python 3.11 or newer** ([python.org/downloads](https://www.python.org/downloads/)).
+
+```bash
+# 1. Download the code
+git clone https://github.com/YOUR-USERNAME/ems-link-mvp.git
+cd ems-link-mvp
+
+# 2. Create a private Python environment
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Mac / Linux:
+source .venv/bin/activate
+
+# 3. Install and start
+pip install -r requirements.txt
+python run.py
+```
+
+Open **http://localhost:8000**. Use a tablet-sized window (or a real tablet on the same Wi-Fi) for the paramedic view.
+
+- **Start fresh:** stop the app, delete `instance/ems_link.db`, then start it again.
+- **Two roles at once:** open the hospital view in a second browser window to watch the handover arrive live.
+
+### Optional: AI wording
+
+Risk alerts **never** use AI. AI only rewords the short overview. Every AI sentence is checked against the recorded facts (no new numbers, medicines or instructions, and no dropped allergies or blood thinners). If the check fails, the template text is shown instead.
+
+```bash
+cp .env.example .env      # then put your key in OPENAI_API_KEY
+```
+
+Without a key, everything works using the template text.
+
+## How it works
+
+```
+Paramedic tablet ──► EMS-Link API ──► Simulated NGHA ┐
+      ▲                  │       └──► Simulated MOH  ┘  (asked in parallel, 2.5 s deadline)
+      │                  ├─ merge: emergency fields only, source + date on every item
+      │                  ├─ rules: allergies, interactions, NEWS2, bleeding, airway, glucose
+      │                  ├─ audit log: every lookup, change and handover
+      └──────────────────┴─► Hospital ED screen (structured ATMIST handover)
+```
+
+Details: [`docs/architecture.md`](docs/architecture.md) · Safety and privacy: [`docs/safety-and-privacy.md`](docs/safety-and-privacy.md) · Rules: [`docs/risk-rules.md`](docs/risk-rules.md)
+
+## Project layout
+
+```
+app/
+  providers/        simulated NGHA and MOH (synthetic JSON records)
+  services/         retrieval, merge, NEWS2, risk rules, handover, AI guard, audit
+  routes/           API for paramedic, hospital and supervisor roles
+web/                the screens (plain HTML, CSS and JavaScript, no build step)
+tests/              automated tests (pytest)
+docs/               architecture, safety, rules, demo script, decisions
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+ruff check .
+```
+
+GitHub runs these automatically on every push and pull request.
+
+## Before any real use
+
+- Official approval and data-sharing agreements with each provider
+- Real integration (for example HL7 FHIR) and technical validation
+- Clinical sign-off of every rule against approved protocols. The protocol references here are **placeholders**.
+- Real authentication (national SSO), encryption at rest, hosting inside Saudi Arabia, and a security review
