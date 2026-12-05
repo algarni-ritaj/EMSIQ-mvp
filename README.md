@@ -80,6 +80,10 @@ Open **http://localhost:8000**. Use a tablet-sized window (or a real tablet on t
 - **Start fresh:** stop the app, delete `instance/emsiq.db`, then start it again.
 - **Two roles at once:** open the hospital view in a second browser window to watch the handover arrive live.
 
+### Put it online (free link to share)
+
+The repo includes `render.yaml` for [Render](https://render.com). Sign in with GitHub → **New** → **Blueprint** → pick this repository → **Deploy**. On the free plan the app sleeps when unused (the first visit takes about a minute), and demo data resets on restart.
+
 ### Optional: AI wording
 
 Risk alerts **never** use AI. AI only rewords the short overview. Every AI sentence is checked against the recorded facts (no new numbers, medicines or instructions, and no dropped allergies or blood thinners). If the check fails, the template text is shown instead.
